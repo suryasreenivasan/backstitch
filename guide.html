@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backstitch language guide</title>
+<meta name="description" content="Everything in the Backstitch language, on one page.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="bar">
+  <p class="brand"><a href="index.html">Backstitch</a></p>
+  <div class="actions"><a class="button" href="index.html">Open the playground</a>
+  <button class="theme" aria-label="Switch between light and dark">◐</button></div>
+</header>
+<main class="guide">
+<h1>The whole language on one page</h1>
+<p>If you have written a little Java or Python, most of this will look familiar. There are no semicolons and no types to declare. Each step goes on its own line, and blocks go inside <code>{ }</code>.</p>
+
+<h2>Values and variables</h2>
+<p>Numbers, text in quotes, <code>true</code> and <code>false</code>, lists, and <code>nothing</code>. Make a variable once with <code>let</code>, then change it with <code>=</code>. Anything after <code>#</code> is a comment.</p>
+<pre class="try">let name = "Ada"
+let age = 16
+age += 1              # also -=  *=  /=
+print(name, "is", age)
+print("Next year: " + (age + 1))</pre>
+
+<h2>Maths and logic</h2>
+<p>The usual <code>+ - * /</code>, plus <code>%</code> for remainder and <code>^</code> for powers. Division keeps decimals, so <code>7 / 2</code> is 3.5; use <code>floor</code> for whole-number division. Compare with <code>== != &lt; &lt;= &gt; &gt;=</code> and combine with <code>and</code>, <code>or</code>, <code>not</code>.</p>
+<pre class="try">print(2 + 3 * 4, 2 ^ 10, 7 / 2, floor(7 / 2), 7 % 2)
+print(3 &lt; 5 and not (2 == 3))</pre>
+
+<h2>Choices</h2>
+<p>A condition must be true or false. There is no guessing about what 0 or empty text means.</p>
+<pre class="try">let score = 82
+if score &gt;= 90 {
+  print("A")
+} else if score &gt;= 80 {
+  print("B")
+} else {
+  print("Keep going")
+}</pre>
+
+<h2>Loops</h2>
+<p><code>1..5</code> counts from 1 to 5, including both ends. <code>for</code> also visits the items of a list or the letters of some text. <code>break</code> leaves a loop and <code>continue</code> skips to its next turn.</p>
+<pre class="try">for i in 1..5 {
+  if i == 3 { continue }
+  print(i, "squared is", i * i)
+}
+
+let n = 27
+let hops = 0
+while n != 1 {
+  if n % 2 == 0 { n = n / 2 } else { n = 3 * n + 1 }
+  hops += 1
+}
+print("27 reaches 1 after", hops, "steps")</pre>
+
+<h2>Lists</h2>
+<p>Items are numbered from 0. Like an <code>ArrayList</code> in Java, a list is shared rather than copied when you store it in another variable.</p>
+<pre class="try">let pets = ["cat", "dog"]
+push(pets, "newt")
+pets[0] = "lynx"
+print(pets, len(pets), pets[len(pets) - 1])
+print([1, 2] + [3], slice(pets, 0, 2))</pre>
+
+<h2>Functions</h2>
+<p>Functions can call themselves, be stored in variables, be passed to other functions, and remember the variables around them. A function written at the top level can be used anywhere in the program.</p>
+<pre class="try">fn factorial(n) {
+  if n == 0 { return 1 }
+  return n * factorial(n - 1)
+}
+print(factorial(10))
+
+fn twice(f, x) {
+  return f(f(x))
+}
+print(twice(fn(n) { return n * 3 }, 5))</pre>
+
+<h2>Drawing</h2>
+<p>A needle starts in the middle of the cloth, facing up. <code>stitch</code> moves it forward and sews a line. The view zooms to fit whatever you draw.</p>
+<pre class="try">thread("gold")
+for side in 1..5 {
+  stitch(100)
+  turn(144)
+}</pre>
+
+<h2>Built-in functions</h2>
+<table>
+<tr><td><code>print(value, ...)</code></td><td>Show values in the output, with a space between them.</td></tr>
+<tr><td><code>len(list)</code></td><td>How many items are in a list, or letters in some text.</td></tr>
+<tr><td><code>push(list, item)</code></td><td>Add an item to the end of a list.</td></tr>
+<tr><td><code>pop(list)</code></td><td>Remove the last item of a list and give it back.</td></tr>
+<tr><td><code>slice(list, from, to)</code></td><td>A copy of items <code>from</code> up to but not including <code>to</code>, like substring in Java.</td></tr>
+<tr><td><code>text(value)</code></td><td>Turn any value into text.</td></tr>
+<tr><td><code>number(text)</code></td><td>Turn text into a number.</td></tr>
+<tr><td><code>floor(n)</code></td><td>Round down to a whole number.</td></tr>
+<tr><td><code>round(n)</code></td><td>Round to the nearest whole number.</td></tr>
+<tr><td><code>abs(n)</code></td><td>Distance from zero: <code>abs(-3)</code> is 3.</td></tr>
+<tr><td><code>sqrt(n)</code></td><td>Square root.</td></tr>
+<tr><td><code>sin(degrees)</code></td><td>Sine of an angle in degrees.</td></tr>
+<tr><td><code>cos(degrees)</code></td><td>Cosine of an angle in degrees.</td></tr>
+<tr><td><code>min(a, b)</code></td><td>The smaller of two numbers.</td></tr>
+<tr><td><code>max(a, b)</code></td><td>The bigger of two numbers.</td></tr>
+<tr><td><code>random(low, high)</code></td><td>A random whole number from low to high, including both.</td></tr>
+</table>
+<h2>Drawing functions</h2>
+<table>
+<tr><td><code>stitch(distance)</code></td><td>Move the needle forward, sewing a line.</td></tr>
+<tr><td><code>hop(distance)</code></td><td>Move the needle forward without sewing.</td></tr>
+<tr><td><code>turn(degrees)</code></td><td>Turn right. A negative number turns left.</td></tr>
+<tr><td><code>face(degrees)</code></td><td>Point a fixed way, like a compass: 0 is up, 90 is right.</td></tr>
+<tr><td><code>moveto(x, y)</code></td><td>Jump to a point without sewing. The middle is 0, 0 and y goes up.</td></tr>
+<tr><td><code>knot(size)</code></td><td>Sew a round dot where the needle is.</td></tr>
+<tr><td><code>thread(color)</code></td><td>Change the thread: a name like "gold", or a number from 0 to 360 around the colour wheel.</td></tr>
+<tr><td><code>width(size)</code></td><td>Change how thick the thread is.</td></tr>
+</table>
+<p>Thread colours: white, red, orange, gold, green, teal, blue, purple, pink, brown, gray and black, or a code like <code>"#ffcc00"</code>.</p>
+
+<h2>Limits</h2>
+<p>A run stops after 20 million steps, and Debug records the first 200,000. Function calls can go 1,000 deep. Lists hold up to 100,000 items. These keep a runaway program from freezing your browser.</p>
+</main>
+<script src="js/errors.js"></script>
+<script src="js/share.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>
