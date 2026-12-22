@@ -278,6 +278,18 @@ print(log == [1], 1..3)`;
     }
     return `${total} steps, ${compared} states compared`;
   });
+  test("stepping by line stops at the same places in both directions", () => {
+    for (const [name, source] of programs) {
+      const vm = new B.VM(B.build(source).program, { seed: 5, history: true });
+      vm.run(B.LIMITS.historySteps);
+      const total = vm.steps;
+      while (vm.stepBack());
+      const forward = [0], back = [total];
+      while (vm.steps < total) { vm.lineForward(total); forward.push(vm.steps); }
+      while (vm.steps > 0) { vm.lineBack(); back.push(vm.steps); }
+      same(back.reverse(), forward, name);
+    }
+  });
   test("history doesn't change what a program does", () => {
     for (const [, source] of programs.slice(0, 9)) {
       const a = run(source, { seed: 3 }), b = run(source, { seed: 3, history: true });
