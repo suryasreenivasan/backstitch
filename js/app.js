@@ -42,7 +42,7 @@
   }
   function showProblem(err, source) {
     const box = $("problem");
-    const line = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+    const line = (tag, text) => { const n = document.createElement(tag); n.append(...(tag === "pre" ? [text] : B.withCode(text))); return n; };
     const parts = [line("strong", `Line ${err.span.line}: ${err.message}`), line("pre", B.pointer(source, err.span))];
     if (err.hint) parts.push(line("p", "Try: " + err.hint));
     if (err.calls.length) {
@@ -140,7 +140,7 @@
 
   function moved({ vm, total, view }) {
     const thread = $("thread");
-    const line = vm.spanAt(vm.frame, vm.frame.ip - (vm.done ? 2 : 0)).line;
+    const { line } = vm;
     thread.value = vm.steps;
     thread.style.setProperty("--done", total ? vm.steps / total : 1);
     thread.setAttribute("aria-valuetext", `Step ${vm.steps} of ${total}, line ${line}`);

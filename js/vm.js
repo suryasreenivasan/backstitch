@@ -232,7 +232,30 @@
     }
 
     spanAt(frame, ip) { return frame.proto.spans[ip / 2]; }
-    currentSpan() { return this.spanAt(this.frame, this.frame.ip); }
+    // The instruction about to run, or the final HALT once the program has finished.
+    get address() { return this.done ? this.frame.ip - 2 : this.frame.ip; }
+    get line() { return this.spanAt(this.frame, this.address).line; }
+
+    // ---- moving by whole lines ----
+    place() { return { depth: this.frames.length, line: this.line, address: this.address }; }
+    // Did moving from place a to place b start a new line? Going round a one-line loop counts too.
+    static startsLine(a, b) { return a.depth !== b.depth || a.line !== b.line || b.address < a.address; }
+    lineForward(lastStep) {
+      let before = this.place();
+      while (this.steps < lastStep && this.step()) {
+        const now = this.place();
+        if (VM.startsLine(before, now)) return;
+        before = now;
+      }
+    }
+    lineBack() {
+      if (!this.stepBack()) return;
+      while (this.steps > 0) {
+        const now = this.place();
+        this.stepBack();
+        if (VM.startsLine(this.place(), now)) { this.step(); return; }
+      }
+    }
 
     fail(message, hint) {
       const { frames, frame } = this;

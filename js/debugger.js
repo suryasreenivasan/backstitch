@@ -22,10 +22,6 @@
     }
 
     // ---- moving ----
-    place() { return { depth: this.vm.frames.length, line: this.vm.currentSpan().line, ip: this.vm.frame.ip }; }
-    // Did moving from place a to place b start a new line? Going up a one-line loop counts too.
-    static newLine(a, b) { return a.depth !== b.depth || a.line !== b.line || b.ip < a.ip; }
-
     seek(step) {
       const { vm } = this;
       step = Math.max(0, Math.min(this.total, step));
@@ -36,36 +32,17 @@
     }
     move(count) { this.seek(this.vm.steps + count); }
 
-    lineForward() {
-      const { vm } = this;
-      let before = this.place();
-      while (vm.steps < this.total && vm.step()) {
-        const now = this.place();
-        if (B.Debugger.newLine(before, now)) break;
-        before = now;
-      }
-      this.seek(vm.steps);
-    }
-    lineBack() {
-      const { vm } = this;
-      if (!vm.stepBack()) return;
-      while (vm.steps > 0) {
-        const now = this.place();
-        vm.stepBack();
-        if (B.Debugger.newLine(this.place(), now)) { vm.step(); break; }
-      }
-      this.seek(vm.steps);
-    }
+    lineForward() { this.vm.lineForward(this.total); this.seek(this.vm.steps); }
+    lineBack() { this.vm.lineBack(); this.seek(this.vm.steps); }
 
     // ---- showing ----
     render() {
       const { vm, program } = this;
       const atEnd = vm.steps === this.total;
-      let text = B.explain(program, vm.frame.proto, vm.frame.ip - (vm.done ? 2 : 0));
+      let text = B.explain(program, vm.frame.proto, vm.address);
       if (vm.error) text = "The next instruction can't be done, so the program stops here.";
       else if (atEnd && !this.finished) text = "The recording ends here, but the program was still going.";
-      // `words` between backticks are shown as code
-      $("explain").replaceChildren(...text.split("`").map((part, i) => (i % 2 ? el("code", "", part) : part)));
+      $("explain").replaceChildren(...B.withCode(text));
       this.renderCode();
       this.renderStack();
       this.renderFrames();
@@ -86,7 +63,7 @@
         this.current = null;
       }
       if (this.current) { this.current.classList.remove("now"); this.current.removeAttribute("aria-current"); }
-      this.current = list.children[(vm.frame.ip - (vm.done ? 2 : 0)) / 2];
+      this.current = list.children[vm.address / 2];
       this.current.classList.add("now");
       this.current.setAttribute("aria-current", "step");
       const top = this.current.offsetTop - list.offsetTop;
@@ -136,7 +113,7 @@
         if (i === 0) program.globals.forEach((name, g) => {
           if (vm.globals[g] !== undefined) rows.push(row(`global/${name}`, name, vm.globals[g]));
         });
-        const ip = top && !vm.done ? frame.ip : frame.ip - 2;
+        const ip = top ? vm.address : frame.ip - 2;
         const card = el("section", top ? "frame top" : "frame",
           el("h3", "", this.title(proto), el("small", "", ` ${top ? "at" : "waiting on"} line ${vm.spanAt(frame, ip).line}`)));
         if (rows.length) card.append(el("table", "", el("tbody", "", ...rows)));

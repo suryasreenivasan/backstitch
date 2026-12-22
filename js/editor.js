@@ -1,5 +1,13 @@
 // The code editor: a see-through <textarea> on top of a coloured copy of the same text.
 "use strict";
+// Text with `words` between backticks, as page nodes with those words shown as code.
+Backstitch.withCode = (text) => text.split("`").map((part, i) => {
+  if (i % 2 === 0) return part;
+  const code = document.createElement("code");
+  code.textContent = part;
+  return code;
+});
+
 Backstitch.Editor = class {
   constructor(root, onInput) {
     const make = (tag, className) => {
