@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backstitch: a tiny language you can run backward</title>
+<meta name="description" content="A small programming language with its own compiler and virtual machine, and a debugger that steps forward and backward. Runs entirely in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Backstitch: a tiny language you can run backward">
+<meta property="og:description" content="Write a program, run it, then drag a thread to travel back through every step.">
+<meta property="og:image" content="https://suryasreenivasan.github.io/backstitch/docs/screenshot.png">
+<link rel="icon" href="docs/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="bar">
+  <h1 class="brand">Backstitch</h1>
+  <label class="pick"><span class="hide">Example program</span>
+    <select id="examples"><option value="">Examples…</option></select></label>
+  <div class="actions">
+    <button id="run" class="primary" title="Run (Ctrl+Enter)">Run</button>
+    <button id="debug" class="strong" title="Record the program, then step through it both ways">Debug</button>
+    <button id="tree" aria-pressed="false" title="Show how the parser sees your code">Tree</button>
+    <button id="share">Share</button>
+    <a class="button" href="guide.html">Guide</a>
+    <button class="theme" aria-label="Switch between light and dark">◐</button>
+  </div>
+</header>
+
+<section id="transport" class="transport" aria-label="Debugger controls" hidden>
+  <div class="moves">
+    <button id="to-start" aria-label="Back to the start" title="Back to the start">⇤</button>
+    <button id="line-back" title="Shift+F10">← Line</button>
+    <button id="step-back" title="One instruction back">← Step</button>
+    <button id="play" class="strong">Play</button>
+    <button id="step-on" title="One instruction forward">Step →</button>
+    <button id="line-on" title="F10">Line →</button>
+    <button id="to-end" aria-label="Forward to the end" title="Forward to the end">⇥</button>
+  </div>
+  <input id="thread" class="thread" type="range" min="0" max="0" value="0" aria-label="Position in the program">
+  <p id="where" class="where"></p>
+  <button id="close-debug">Done</button>
+</section>
+
+<main id="layout" class="layout">
+  <section class="pane editor" aria-label="Code">
+    <div id="editor" class="code"></div>
+    <div id="problem" class="problem" role="alert" hidden></div>
+  </section>
+
+  <section id="machine" class="pane machine" aria-label="Inside the machine" hidden>
+    <p id="explain" class="explain"></p>
+    <div class="columns">
+      <div class="column"><h2>Bytecode <small id="code-name"></small></h2><ol id="bytecode" class="bytecode" tabindex="0" aria-label="Bytecode"></ol></div>
+      <div class="column">
+        <h2>Stack <small>top first</small></h2><ol id="stack" class="stack" tabindex="0" aria-label="Stack"></ol>
+        <h2>Frames and variables</h2><div id="frames" class="frames" tabindex="0" role="region" aria-label="Frames and variables"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tree-pane" class="pane tree-pane" aria-label="Syntax tree" hidden>
+    <h2>Syntax tree <small>point at a node to find it in the code</small></h2>
+    <div id="tree-view" class="tree"></div>
+  </section>
+
+  <section class="pane results" aria-label="Results">
+    <div class="cloth"><canvas id="cloth" role="img" aria-label="Drawing: empty cloth"></canvas><p id="cloth-hint">Drawings appear on this cloth. Try <code>stitch(50)</code></p></div>
+    <h2>Output <small id="status" role="status"></small></h2>
+    <pre id="output" class="output" tabindex="0" aria-label="Output"></pre>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="js/errors.js"></script>
+<script src="js/lexer.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/builtins.js"></script>
+<script src="js/compiler.js"></script>
+<script src="js/vm.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/share.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/cloth.js"></script>
+<script src="js/debugger.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
