@@ -2,7 +2,9 @@
 
 **A small programming language you can run backward.** Every stage is written from scratch in plain JavaScript: the lexer, the parser, the compiler and the virtual machine. It comes with an in-browser playground whose debugger steps through a program in both directions.
 
-![A fractal tree being drawn while the debugger shows bytecode, stack and call frames, then un-drawn as the timeline is dragged backward](docs/demo.gif)
+[![Backstitch trailer: a drawing un-draws itself, then the debugger steps backward through a crash to find the bug](docs/trailer-preview.webp)](https://suryasreenivasan.github.io/#trailer-backstitch)
+
+[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-backstitch)
 
 **Try it:** https://suryasreenivasan.github.io/backstitch/ · **Learn it:** [one-page language guide](https://suryasreenivasan.github.io/backstitch/guide.html)
 
@@ -22,6 +24,8 @@ branch(70, 7)
 ```
 
 ## What's in it
+
+![A fractal tree being drawn while the debugger shows bytecode, stack and call frames, then un-drawn as the timeline is dragged backward](docs/demo.gif)
 
 - **The language:** numbers, text, true/false, lists, `if`, `while`, `for`, recursion, closures, and drawing with a needle and thread.
 - **A debugger that goes both ways:** drag the thread and watch the source line, bytecode, stack, call frames, variables, output and drawing all move together.
