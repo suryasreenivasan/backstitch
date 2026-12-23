@@ -97,4 +97,4 @@ js/debugger.js, editor.js, cloth.js, app.js   the page itself
 dev/                     tests
 ```
 
-Made by Surya Sreenivasan with help from Claude. [MIT License](LICENSE).
+Made by Surya Sreenivasan. [MIT License](LICENSE).
