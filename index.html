@@ -11,18 +11,20 @@
 <meta property="og:image" content="https://suryasreenivasan.github.io/backstitch/docs/screenshot.png">
 <link rel="icon" href="docs/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/start.js"></script>
+<script src="js/share.js"></script>
 <script src="js/theme.js"></script>
 </head>
 <body>
 <header class="bar">
   <h1 class="brand">Backstitch</h1>
   <label class="pick"><span class="hide">Example program</span>
-    <select id="examples"><option value="">Examples…</option></select></label>
+    <select id="examples" disabled><option value="">Examples…</option></select></label>
   <div class="actions">
-    <button id="run" class="primary" title="Run (Ctrl+Enter)">Run</button>
-    <button id="debug" class="strong" title="Record the program, then step through it both ways">Debug</button>
-    <button id="tree" aria-pressed="false" title="Show how the parser sees your code">Tree</button>
-    <button id="share">Share</button>
+    <button id="run" disabled class="primary" title="Run (Ctrl+Enter)">Run</button>
+    <button id="debug" disabled class="strong" title="Record the program, then step through it both ways">Debug</button>
+    <button id="tree" disabled aria-pressed="false" title="Show how the parser sees your code">Tree</button>
+    <button id="share" disabled>Share</button>
     <a class="button" href="guide.html">Guide</a>
     <button class="theme" aria-label="Switch between light and dark">◐</button>
   </div>
@@ -45,7 +47,27 @@
 
 <main id="layout" class="layout">
   <section class="pane editor" aria-label="Code">
-    <div id="editor" class="code"></div>
+    <!-- The starter program (js/examples.js), here too so it shows before any script has loaded. A test keeps them the same. -->
+    <div id="editor" class="code"><div class="sheet">
+      <div class="line-bar" hidden></div><pre class="marks" aria-hidden="true"></pre>
+      <pre class="colors" aria-hidden="true"><div class="line"><span class="t-comment"># Welcome to Backstitch! Press Run, then press Debug</span></div><div class="line"><span class="t-comment"># and drag the red thread to travel back in time.</span></div><div class="line"></div><div class="line"><span class="t-keyword">let</span> <span class="t-name">points</span> <span class="t-symbol">=</span> <span class="t-number">8</span></div><div class="line"><span class="t-keyword">let</span> <span class="t-name">size</span> <span class="t-symbol">=</span> <span class="t-number">90</span></div><div class="line"></div><div class="line"><span class="t-keyword">for</span> <span class="t-name">i</span> <span class="t-keyword">in</span> <span class="t-number">1</span><span class="t-symbol">..</span><span class="t-name">points</span> <span class="t-symbol">{</span></div><div class="line">  <span class="t-call">thread</span><span class="t-symbol">(</span><span class="t-name">i</span> <span class="t-symbol">*</span> <span class="t-number">360</span> <span class="t-symbol">/</span> <span class="t-name">points</span><span class="t-symbol">)</span></div><div class="line">  <span class="t-call">stitch</span><span class="t-symbol">(</span><span class="t-name">size</span><span class="t-symbol">)</span></div><div class="line">  <span class="t-call">knot</span><span class="t-symbol">(</span><span class="t-number">5</span><span class="t-symbol">)</span></div><div class="line">  <span class="t-call">hop</span><span class="t-symbol">(</span><span class="t-symbol">-</span><span class="t-name">size</span><span class="t-symbol">)</span></div><div class="line">  <span class="t-call">turn</span><span class="t-symbol">(</span><span class="t-number">360</span> <span class="t-symbol">/</span> <span class="t-name">points</span><span class="t-symbol">)</span></div><div class="line"><span class="t-symbol">}</span></div><div class="line"></div><div class="line"><span class="t-call">print</span><span class="t-symbol">(</span><span class="t-string">"Sewed a star with"</span><span class="t-symbol">,</span> <span class="t-name">points</span><span class="t-symbol">,</span> <span class="t-string">"points"</span><span class="t-symbol">)</span></div><div class="line"></div></pre>
+      <textarea class="input" aria-label="Program. Tab indents; press Escape then Tab to leave the editor." spellcheck="false" autocapitalize="off" autocomplete="off"># Welcome to Backstitch! Press Run, then press Debug
+# and drag the red thread to travel back in time.
+
+let points = 8
+let size = 90
+
+for i in 1..points {
+  thread(i * 360 / points)
+  stitch(size)
+  knot(5)
+  hop(-size)
+  turn(360 / points)
+}
+
+print("Sewed a star with", points, "points")
+</textarea>
+    </div></div>
     <div id="problem" class="problem" role="alert" hidden></div>
   </section>
 
@@ -65,12 +87,14 @@
     <div id="tree-view" class="tree"></div>
   </section>
 
-  <section class="pane results" aria-label="Results">
-    <div class="cloth"><canvas id="cloth" role="img" aria-label="Drawing: empty cloth"></canvas><p id="cloth-hint">Drawings appear on this cloth. Try <code>stitch(50)</code></p></div>
-    <h2>Output <small id="status" role="status"></small></h2>
+  <section id="results" class="pane results" aria-label="Results">
+    <div class="cloth"><canvas id="cloth" role="img" aria-label="Drawing: empty cloth"></canvas><p id="cloth-hint">Drawings appear on this cloth. Try <code>stitch(50)</code></p><p id="stale" class="stale-note" role="status" hidden></p></div>
+    <h2>Output <small id="status" role="status">loading…</small></h2>
     <pre id="output" class="output" tabindex="0" aria-label="Output"></pre>
   </section>
 </main>
+<noscript><p class="footer">Backstitch needs JavaScript to run programs.</p></noscript>
+<footer class="footer"><a href="https://suryasreenivasan.github.io/">More projects</a></footer>
 <div id="toast" class="toast" role="status"></div>
 
 <script src="js/errors.js"></script>
@@ -80,7 +104,6 @@
 <script src="js/compiler.js"></script>
 <script src="js/vm.js"></script>
 <script src="js/examples.js"></script>
-<script src="js/share.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/cloth.js"></script>
 <script src="js/debugger.js"></script>
