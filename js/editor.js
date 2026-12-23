@@ -9,32 +9,27 @@ Backstitch.withCode = (text) => text.split("`").map((part, i) => {
 });
 
 Backstitch.Editor = class {
+  // The parts are already in index.html, so the program is visible before this script arrives.
   constructor(root, onInput) {
-    const make = (tag, className) => {
-      const node = document.createElement(tag);
-      node.className = className;
-      return node;
-    };
-    this.gutter = make("pre", "gutter");
-    this.gutter.setAttribute("aria-hidden", "true");
-    const sheet = make("div", "sheet");
-    this.bar = make("div", "line-bar");
-    this.bar.hidden = true;
-    this.colors = make("pre", "colors");
-    this.marks = make("pre", "marks");
-    for (const layer of [this.colors, this.marks]) layer.setAttribute("aria-hidden", "true");
-    this.area = make("textarea", "input");
-    Object.assign(this.area, { spellcheck: false, autocapitalize: "off", autocomplete: "off", wrap: "off" });
-    this.area.setAttribute("aria-label", "Program. Tab indents; press Escape then Tab to leave the editor.");
-    sheet.append(this.bar, this.marks, this.colors, this.area);
-    root.append(this.gutter, sheet);
     this.root = root;
+    this.area = root.querySelector(".input");
+    this.colors = root.querySelector(".colors");
+    this.marks = root.querySelector(".marks");
+    this.bar = root.querySelector(".line-bar");
+    this.line = null;
     this.leaving = false;
     this.area.addEventListener("input", () => { this.paint(); onInput(); });
     this.area.addEventListener("keydown", (e) => this.key(e));
+    new ResizeObserver(() => this.placeBar()).observe(this.colors);     // long lines wrap on phones, which moves lines
   }
 
   get value() { return this.area.value; }
+
+  // Shows a program without taking the keyboard away from whatever the reader is doing.
+  open(text) {
+    if (this.area.value !== text) this.area.value = text;
+    this.paint();
+  }
 
   // Replaces everything, in a way that Ctrl+Z can undo where the browser allows it.
   replace(text, undoable) {
@@ -75,24 +70,26 @@ Backstitch.Editor = class {
     if (e.key !== "Shift") this.leaving = false;
   }
 
+  // One block per line, so line numbers (drawn by the stylesheet) stay right when a long line wraps.
   paint() {
     const text = this.area.value;
-    const nodes = [];
-    let at = 0;
+    let line, at = 0;
+    const lines = [];
+    const newLine = () => { line = document.createElement("div"); line.className = "line"; lines.push(line); };
+    const plain = (piece) => piece.split("\n").forEach((part, i) => { if (i) newLine(); if (part) line.append(part); });
+    newLine();
     for (const token of Backstitch.lex(text, { tolerant: true })) {
       const { start, end } = token.span;
-      if (start > at) nodes.push(text.slice(at, start));
+      plain(text.slice(at, start));
       const isCall = token.type === "name" && text[end] === "(";
       const span = document.createElement("span");
       span.className = "t-" + (isCall ? "call" : token.type);
       span.textContent = text.slice(start, end);
-      nodes.push(span);
+      line.append(span);
       at = end;
     }
-    nodes.push(text.slice(at) + "\n");
-    this.colors.replaceChildren(...nodes);
-    const lines = text.split("\n").length;
-    this.gutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+    plain(text.slice(at));
+    this.colors.replaceChildren(...lines);
   }
 
   // Underline (kind "error") or tint (kind "find") a piece of the code. No span clears it.
@@ -107,15 +104,22 @@ Backstitch.Editor = class {
 
   // Highlight one whole line, for the debugger. null clears it.
   setLine(line) {
-    this.bar.hidden = line === null;
-    if (line === null) return;
-    this.bar.style.setProperty("--row", line - 1);
-    this.reveal(line);
+    this.line = line;
+    this.placeBar();
+    if (line !== null) this.reveal(line);
+  }
+  placeBar() {
+    const block = this.line === null ? null : this.colors.children[this.line - 1];
+    this.bar.hidden = !block;
+    if (!block) return;
+    this.bar.style.setProperty("--top", this.colors.offsetTop + block.offsetTop + "px");
+    this.bar.style.setProperty("--height", block.offsetHeight + "px");
   }
 
   reveal(line) {
-    const height = parseFloat(getComputedStyle(this.area).lineHeight), top = (line - 1) * height;
-    const { root } = this;
-    if (top < root.scrollTop + height || top > root.scrollTop + root.clientHeight - 3 * height) root.scrollTop = top - root.clientHeight / 2;
+    const block = this.colors.children[line - 1], { root } = this;
+    if (!block) return;
+    const top = block.offsetTop, height = block.offsetHeight;
+    if (top < root.scrollTop + 22 || top + height > root.scrollTop + root.clientHeight - 44) root.scrollTop = top - root.clientHeight / 2;
   }
 };

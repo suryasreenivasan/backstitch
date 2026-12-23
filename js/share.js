@@ -1,5 +1,6 @@
 // Share links keep the program in the part of the address after #. Browsers never send that part to a server.
 "use strict";
+var Backstitch = window.Backstitch || {};
 Backstitch.encodeProgram = function (source) {
   let binary = "";
   for (const byte of new TextEncoder().encode(source)) binary += String.fromCharCode(byte);

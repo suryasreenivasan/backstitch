@@ -28,6 +28,14 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => $("toast").classList.remove("show"), 3200);
   }
+  // After a mistake stops a program from starting, whatever is on show belongs to an earlier run.
+  let ranBefore = false;
+  function markStale(line) {
+    const stale = line !== null && ranBefore;
+    $("results").classList.toggle("stale", stale);
+    $("stale").hidden = !stale;
+    $("stale").textContent = stale ? `This is from your last run. The new code couldn't start because of the mistake on line ${line}.` : "";
+  }
   const pause = () => new Promise((go) => setTimeout(go, 0));
   function showOutput(lines) {
     const box = $("output"), text = lines.join("\n");
@@ -58,10 +66,14 @@
   function build() {
     clearProblem();
     try {
-      return B.build(editor.value);
+      const built = B.build(editor.value);
+      markStale(null);
+      ranBefore = true;
+      return built;
     } catch (err) {
       if (!(err instanceof B.StitchError)) throw err;
       showProblem(err, editor.value);
+      markStale(err.span.line);
       $("status").textContent = "not run";
       return null;
     }
@@ -246,10 +258,15 @@
     closeDebugger();
     clearProblem();
     editor.replace(source, undoable);
+    clearResults();
+    if (!$("tree-pane").hidden) updateTree();
+  }
+  function clearResults() {
+    markStale(null);
+    ranBefore = false;
     showOutput([]);
     cloth.show([], B.START_PEN);
     $("status").textContent = "";
-    if (!$("tree-pane").hidden) updateTree();
   }
   for (const ex of B.examples) $("examples").add(new Option(`${ex.title}: ${ex.about}`, ex.id));
   $("examples").addEventListener("change", (e) => {
@@ -273,10 +290,16 @@
   }
   addEventListener("hashchange", () => { const source = fromAddress(); if (source !== null) load(source, true); });
 
+  // ---- taking over from start.js ----
+  const start = B.start || {};
+  if (start.failed) return;            // something is missing, and start.js has said so
+  const linked = fromAddress();
   let draft = null;
   try { draft = localStorage.getItem("backstitch-draft"); } catch { /* fine */ }
-  const linked = fromAddress();
-  load(linked ?? (draft || B.examples[0].code), false);
-  document.activeElement.blur();
-  if (B.examples.some((ex) => ex.code === editor.value)) run();      // our own examples start right away; shared code waits
+  // Never replace what someone typed while the page was still loading.
+  editor.open(start.typed ? editor.value : linked ?? (draft || B.examples[0].code));
+  clearResults();
+  for (const id of ["examples", "run", "debug", "tree", "share"]) $(id).disabled = false;
+  start.ready = true;
+  if (!start.typed && B.examples.some((ex) => ex.code === editor.value)) run();      // our own examples start right away; shared code waits
 })();
