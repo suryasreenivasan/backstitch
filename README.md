@@ -75,7 +75,7 @@ There is nothing to install or build. Download the folder and open `index.html`.
 python dev/run_tests.py
 ```
 
-This needs Python 3 and Edge or Chrome, and nothing else. The 116 tests cover:
+This needs Python 3 and Edge or Chrome, and nothing else. The 117 tests cover:
 
 - each of the four stages, all eight example programs, and every snippet in the guide
 - 43 mistakes, checking the message, the exact spot it points to, and that there is a suggestion
@@ -91,6 +91,7 @@ js/parser.js             stage 2: tokens to a syntax tree
 js/compiler.js           stage 3: tree to bytecode
 js/vm.js                 stage 4: runs bytecode, forward and backward
 js/builtins.js           print, len, stitch, turn and the rest
+js/start.js              shows the program at once, and says so if the page fails to load
 js/errors.js             error messages and "did you mean?"
 js/debugger.js, editor.js, cloth.js, app.js   the page itself
 dev/                     tests

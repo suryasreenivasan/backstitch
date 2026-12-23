@@ -1,6 +1,6 @@
 // Shared by every stage: one error type that always knows WHERE and suggests WHAT TO TRY.
 "use strict";
-var Backstitch = {};
+var Backstitch = window.Backstitch || {};     // start.js or share.js may have made it already
 
 // A span marks a piece of source code: line and col (both start at 1) plus character offsets.
 class StitchError extends Error {

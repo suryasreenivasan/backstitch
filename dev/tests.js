@@ -324,6 +324,14 @@ print(log == [1], 1..3)`;
       return `${zero} of them divide by zero, and both say so`;
     });
     const guide = new DOMParser().parseFromString(await (await fetch("../guide.html")).text(), "text/html");
+    const page = new DOMParser().parseFromString(await (await fetch("../index.html")).text(), "text/html");
+    test("page: the starter program in the HTML matches the first example, colours included", () => {
+      const { code } = B.examples[0];
+      same(page.querySelector("#editor .input").textContent, code);
+      same([...page.querySelectorAll("#editor .line")].map((l) => l.textContent).join("\n"), code);
+      same([...page.querySelectorAll("#editor .colors span")].map((s) => [s.className, s.textContent]),
+        B.lex(code, { tolerant: true }).map((t) => ["t-" + (t.type === "name" && code[t.span.end] === "(" ? "call" : t.type), code.slice(t.span.start, t.span.end)]));
+    });
     test("guide: every example runs", () => {
       const blocks = [...guide.querySelectorAll("pre.try")];
       if (blocks.length < 5) throw new Error("only found " + blocks.length);
